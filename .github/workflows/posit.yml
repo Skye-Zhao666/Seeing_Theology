@@ -1,4 +1,4 @@
-name: Build Seeing Theology
+name: Publish Seeing Theology
 
 on:
   push:
@@ -48,3 +48,36 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
+
+  publish:
+    name: Update the site branch tracked by Posit
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: website
+          path: published
+      - name: Push only verified static files to posit-site
+        run: |
+          test "$(cat published/version.txt)" = "$GITHUB_SHA"
+          test -s published/index.html
+          test -s published/en/index.html
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git config core.autocrlf false
+          git add -f -- published/
+          tree=$(git write-tree --prefix=published/)
+          parent=()
+          if git ls-remote --exit-code --heads origin refs/heads/posit-site > /dev/null; then
+            git fetch --no-tags --depth=1 origin refs/heads/posit-site
+            parent=(-p "$(git rev-parse FETCH_HEAD)")
+          fi
+          commit=$(git commit-tree "$tree" "${parent[@]}" -m "Publish website from $GITHUB_SHA")
+          git push origin "$commit:refs/heads/posit-site"
