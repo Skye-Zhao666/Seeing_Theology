@@ -1,0 +1,13 @@
+[
+  {
+    "number": 1,
+    "series": ["基督教研究方法论", "Christian Research Methodology"],
+    "title": ["神学思考与神学方法论", "Theological Reflection and Theological Methodology"],
+    "lead": ["判断者可能犯错，他的神学判断仍然能为真吗？", "Can a fallible person make a true theological judgment?"],
+    "description": ["从陈俊伟书中的两段话出发，区分启示、人的解释与判断的真伪。", "Two passages from Chen Junwei invite us to distinguish revelation, human interpretation, and the truth of a claim."],
+    "excerpt": ["开篇三分钟", "Opening three minutes"],
+    "route": "/methodology/",
+    "poster": "/methodology/cover.jpg",
+    "length": "03:00"
+  }
+]

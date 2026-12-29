@@ -1,0 +1,6 @@
+# Keep published resources and templates byte-identical across checkouts.
+dist/** -text
+editor/** -text
+*.mp4 binary
+*.jpg binary
+*.ico binary

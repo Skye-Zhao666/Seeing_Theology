@@ -1,0 +1,29 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "生成页面",
+      "type": "process",
+      "command": "python",
+      "args": ["editor/render.py"],
+      "problemMatcher": []
+    },
+    {
+      "label": "生成并检查网站",
+      "type": "process",
+      "command": "python",
+      "args": ["editor/check.py"],
+      "dependsOn": "生成页面",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "预览网站",
+      "type": "process",
+      "command": "python",
+      "args": ["-m", "http.server", "8000", "--bind", "127.0.0.1", "--directory", "dist"],
+      "dependsOn": "生成并检查网站",
+      "problemMatcher": []
+    }
+  ]
+}

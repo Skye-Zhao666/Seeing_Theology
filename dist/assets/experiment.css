@@ -1,0 +1,98 @@
+/* Position the original interactive figure in a two-column article. */
+#viae{
+ --vellum:#fff;--deep:var(--navy);--edge:var(--line);--icon:#30575d;--muted:var(--sub);--accent:var(--sea);--green:var(--sea);--fill:var(--pale);--sans:var(--ui);--serif:var(--book);
+ display:grid;grid-template-columns:minmax(262px,28%) 1fr;gap:5%;border:none;overflow:visible;border-radius:0;margin:0;padding:40px 0 36px;background:white;container:normal
+}
+#viae .plate{min-width:0;container:via / inline-size}
+#viae[data-captions] .vi-top{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;background:white;padding:0;border:none;height:auto;min-width:0}
+#viae .vi-top .meta{margin:3px 0 13px;gap:10px}
+#viae .meta:before{content:"";width:24px;height:1.5px;background:var(--sea)}
+#viae .vi-top h1{font-size:clamp(29px,2.45vw,35px);color:var(--navy)}
+html[lang=en] #viae .vi-top h1{font-size:clamp(32px,3.1vw,41px);line-height:1.09;max-width:12em}
+#viae[data-captions] .vi-top .vi-question{font:400 clamp(16px,1.3vw,18px)/1.85 var(--ui);letter-spacing:0;color:#455b62;text-align:left;text-wrap:pretty;margin:12px 0 23px;max-width:19em}
+#viae .vi-question span{display:inline}
+html[lang=zh-CN] #viae .vi-question>span{display:block}
+html[lang=en] #viae .vi-top .vi-question{font:400 clamp(18px,1.5vw,21px)/1.43 var(--book)}
+#viae[data-captions] .vi-modes{display:grid;grid-template-columns:1fr;align-items:stretch;height:auto;gap:0;border-bottom:1px solid var(--line)}
+#viae .vi-modes>i{display:none}
+#viae[data-captions] button.vi-mode{color:#3b555a;width:100%;min-width:0;min-height:51px;height:auto;padding:9px 14px;grid-template-columns:35px auto;gap:12px;grid-template-rows:auto;justify-content:start;text-align:left;border-radius:0;background:white;font-size:16px;font-weight:400;border-top:1px solid var(--line);box-shadow:none;white-space:normal}
+#viae[data-captions] button.vi-mode>svg{width:29px}
+#viae[data-captions] button.vi-mode:not([aria-pressed=true]){box-shadow:none}
+#viae[data-captions] button.vi-mode:hover{background:#f4f7f7;color:var(--sea)}
+#viae[data-captions] button.vi-mode[aria-pressed=true]{box-shadow:inset 3px 0 var(--sea);color:var(--sea);background:var(--pale);font-weight:600}
+#viae[data-captions=off] .vi-modes{margin-top:18px}
+#viae[data-captions=off] button.vi-mode{justify-content:center;grid-template-columns:1fr}
+#viae .vi-tools{justify-content:flex-start;gap:8px;margin-top:19px}
+#viae .vi-tool{border-radius:3px;color:#54686b;width:37px;height:35px}
+#viae .vi-tool svg{width:21px;height:21px}
+#viae .vi-tool:hover{background:#edf3f3}
+#viae .vi-history{padding:14px 1px 0;gap:15px}
+#viae .vi-strip{border-radius:4px;border-width:1px;min-height:64px;background:#f8faf9}
+#viae .vi-teach{padding:16px 0 0;text-align:left;font-size:16px;line-height:1.75}
+#viae .vi-teach strong{font-size:17px;letter-spacing:0}
+#viae .hint{display:flex;align-items:flex-start;gap:8px;font-size:14px;line-height:1.65;color:var(--quiet);margin:13px 0 0}
+#viae .hint svg{flex:0 0 17px;margin-top:3px;width:17px;height:17px}
+#viae[data-help=on] .hint{display:none}
+#viae .vi-cue{width:clamp(34px,4.4vw,53px)}
+#viae .vi-stage{border-radius:3px;overflow:hidden}
+#viae .vi-strip .vi-stamp{max-width:44px}
+#viae+.references{margin:-11px 0 24px;color:var(--sub);font-size:14px;line-height:1.8;gap:7px 20px}
+#viae+.references>span{width:100%}
+#viae+.references br{display:none}
+#viae[data-captions=off]+.references{display:none}
+#experiment{border-bottom:1px solid var(--line)}
+@container via (max-width:598px){
+ #viae .vi-history{gap:9px;padding-top:11px}
+ #viae .vi-strip{min-height:52px;padding:5px 5%}
+ html[lang=en] #viae[data-captions=on] .vi-yesterday .vi-when{left:50%}
+}
+@container via (max-width:442px){
+ html[lang=en] #viae .vi-when{font-size:10px!important}
+}
+@media(max-width:1020px){
+ #viae{gap:4%;grid-template-columns:26.5% 1fr;padding:32px 0}
+ #viae .vi-top h1{font-size:27px}
+ html[lang=en] #viae .vi-top h1{font-size:30px}
+ #viae[data-captions] .vi-top .vi-question{margin:10px 0 16px;line-height:1.65}
+ #viae[data-captions] button.vi-mode{font-size:15px;min-height:46px;gap:8px;padding:8px}
+ #viae .vi-tools{margin-top:14px}
+}
+@media(max-width:870px){
+ #viae{display:block;padding:27px 0}
+ #viae[data-captions] .vi-top{display:grid;grid-template-columns:1fr auto;grid-template-areas:"category tools" "title title" "question question" "modes modes";margin-bottom:17px}
+ #viae .vi-top .meta{grid-area:category;margin:0 0 5px}
+ #viae .vi-top h1,html[lang=en] #viae .vi-top h1{grid-area:title;max-width:none;font-size:30px}
+ #viae .vi-tools{grid-area:tools;margin:0 0 6px;gap:5px}
+ #viae[data-captions] .vi-top .vi-question{grid-area:question;max-width:none;margin:8px 0 16px}
+ html[lang=zh-CN] #viae .vi-question>span{display:inline}
+ #viae[data-captions] .vi-modes{grid-area:modes;grid-template-columns:repeat(3,1fr)}
+ #viae[data-captions] button.vi-mode{justify-content:center;gap:6px;padding:8px 2px}
+ #viae[data-captions] button.vi-mode[aria-pressed=true]{box-shadow:inset 0 -2px var(--sea)}
+ #viae .vi-top .vi-tool{min-width:36px}
+}
+@media(max-width:615px){
+ #viae{padding:17px 0 26px}
+ #viae .vi-top h1,html[lang=en] #viae .vi-top h1{font-size:27px}
+ #viae[data-captions] .vi-top{margin-bottom:13px}
+ #viae[data-captions] .vi-top .vi-question{margin:7px 0 14px;font-size:16px;line-height:1.6}
+ html[lang=en] #viae[data-captions] .vi-top .vi-question{font-size:18px;line-height:1.4}
+ #viae[data-captions] button.vi-mode{grid-template-columns:1fr;font-size:clamp(12px,3.47vw,15px);gap:4px;text-align:center;line-height:1.25;min-height:57px}
+ #viae[data-captions] button.vi-mode>svg{width:26px}
+ #viae .hint{font-size:13px}
+ #viae .vi-tool svg{width:20px}
+}
+@media(max-width:370px){#viae[data-captions] button.vi-mode{font-size:11.5px}}
+html[lang=zh-CN] #viae .vi-top .vi-question{text-wrap:balance}
+#viae .vi-top .meta{flex-wrap:nowrap;line-height:1.45}
+@media(min-width:871px) and (max-width:1000px){
+ html[lang=en] #viae .vi-top .meta{font-size:11px;letter-spacing:.085em;gap:8px}
+}
+@media(max-width:440px){
+ html[lang=en] #viae .vi-top .meta{font-size:11px;letter-spacing:.08em;gap:7px}
+ html[lang=en] #viae .meta:before{width:15px}
+}
+@media(max-width:385px){
+ html[lang=en] #viae .meta:before{display:none}
+ html[lang=en] #viae .vi-top .meta{font-size:10px;letter-spacing:.06em}
+ html[lang=en] #viae .vi-top .vi-tools{gap:2px}
+}

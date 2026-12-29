@@ -1,0 +1,17 @@
+/* Only the home page uses this layout. */
+body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
+.preface{padding:clamp(2.7rem,7vh,5.5rem) 0 clamp(3rem,9vh,7rem)}
+.preface figure{border-inline-start:2px solid var(--sea);padding-inline-start:1.5rem}
+.preface blockquote{color:var(--navy);font:500 clamp(1.5rem,2.2vw,2rem)/1.6 var(--book);text-wrap:balance}
+html[lang=zh-CN] .preface p{word-break:keep-all;overflow-wrap:break-word}
+html[lang=en] .preface blockquote{font-size:clamp(1.65rem,2.45vw,2.25rem);line-height:1.4;letter-spacing:-.015em}
+.preface figcaption{margin-top:.6rem;color:var(--quiet);font:400 1rem/1.6 var(--book)}
+.preface .prose{margin-top:clamp(2rem,4.5vh,3.25rem);text-wrap:pretty}
+.preface .prose p+p{margin-top:.65em}
+.folio{margin-top:auto}
+@media(max-width:565px){
+  .preface{padding:2.4rem 0 3.2rem}
+  .preface figure{padding-inline-start:1rem}
+  .preface blockquote{font-size:clamp(1.3rem,5.8vw,1.6rem)}
+  .preface .prose{text-wrap:balance}
+}
