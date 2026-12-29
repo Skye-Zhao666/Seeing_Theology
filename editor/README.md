@@ -11,5 +11,6 @@
 ## 维护现有页面
 
 - 修改 `experiment.zh.html`、`experiment.en.html` 可以调整两种语言的互动图。修改 `lecture.zh.html`、`lecture.en.html` 可以调整第一讲播放器和讲稿。语言切换脚本同时更新标签、元数据和当前网址。
-- 首页正文、公共导航、目录、读书笔记、简介和站点副标题在 `render.py` 中。版式源文件在 `dist/assets`，渲染时会内联样式。首页线图由 `python editor/figure.py` 生成。
+- 首页正文、公共导航、目录、读书笔记、简介和站点副标题在 `render.py` 中。版式源文件在 `dist/assets`，渲染时会内联样式。
+- 首页莫比乌斯带的三维投影和交互在 `mobius.js` 中，中央十字架在 `figure.py` 中。修改后先运行 `python editor/figure.py`（需要 Node.js）更新无脚本环境用的静态图，再运行 `python editor/render.py` 和 `python editor/check.py`。
 - 第一讲当前是 180 秒开篇。封面、两档 MP4 和播放器分段均使用 `dist/methodology` 下的既有文件名。重新编码时应同步更新两个模板里的 profiles 配置和同一版本的分段缓存标识。

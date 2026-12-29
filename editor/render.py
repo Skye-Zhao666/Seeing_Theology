@@ -3,6 +3,7 @@ from html import escape
 from pathlib import Path
 from collections import defaultdict
 import json,re
+from figure import EMBLEM, MODEL
 
 HERE=Path(__file__).resolve().parent
 DIST=HERE.parent/'dist'
@@ -47,8 +48,16 @@ def footer():
     <nav aria-label="页尾 / Footer"><a {link('/experiment/')}>{zh_en('预知与自由意志','Foreknowledge and Free Will')}</a>
     <a {link('/lectures/')}>{zh_en(*navlinks['/lectures/'])}</a><a {link('/about/')}>{zh_en(*navlinks['/about/'])}</a></nav></footer>'''
 def intro():
+    hint=text('拖动或按方向键旋转，点击暂停或继续','Drag or use arrow keys to rotate. Click to pause or resume.')
+    label=text('暂停莫比乌斯带自动旋转','Pause automatic rotation of the Möbius strip')
     return f'''<header class="brand-block"><div><h1>{zh_en('看见神学','Seeing Theology')}</h1><p>{zh_en(*SLOGAN)}</p></div>
-    <img class="drawing" src="/assets/intersection.svg?v=mobius" width="500" height="182" alt="{DRAWING_ALT[en]}"></header>'''
+    <button class="drawing" type="button" disabled title="{hint}" aria-label="{label}" aria-describedby="drawing-desc">
+      <img loading="lazy" src="/assets/intersection.svg?v=strip" width="500" height="356" alt="{DRAWING_ALT[en]}">
+      <canvas aria-hidden="true"></canvas>
+      <svg aria-hidden="true" viewBox="0 0 500 356" fill="none">{EMBLEM}</svg>
+    </button>
+    <span id="drawing-desc" hidden>{DRAWING_ALT[en]} {hint}</span></header>
+    <script>{MODEL.read_text(encoding="utf8")}</script>'''
 def home():
     verse=text('爱子是那不能看见之神的像，是首生的，在一切被造的以先。','He is the image of the invisible God, the firstborn of all creation.')
     reference=text('——歌罗西书 1:15（和合本）','— Colossians 1:15')

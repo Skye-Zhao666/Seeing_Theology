@@ -39,7 +39,7 @@
 | 讲座目录、标题、简介 | [editor/lectures.json](editor/lectures.json) |
 | 第一讲播放器、章节和讲稿 | [中文模板](editor/lecture.zh.html) 和 [英文模板](editor/lecture.en.html) |
 | 字体、颜色、版式和图标 | [dist/assets](dist/assets/) 中的 CSS 和 SVG 文件，以及 [网站图标](dist/favicon.ico) |
-| 首页莫比乌斯环 | [editor/figure.py](editor/figure.py) 生成 `dist/assets/intersection.svg` |
+| 首页莫比乌斯环 | [editor/mobius.js](editor/mobius.js) 控制曲面和交互，[editor/figure.py](editor/figure.py) 生成静态图 `dist/assets/intersection.svg` |
 | 讲座视频、分段、播放列表和封面 | [dist/methodology](dist/methodology/) 下的媒体文件 |
 
 生成脚本会覆盖现有的 12 个 HTML 页面。请把页面改动保存在上表对应的源文件中。**请保留 `dist` 目录**，它还存放样式、插图、图标和视频。新增讲座的步骤见 [讲座维护说明](editor/README.md)。

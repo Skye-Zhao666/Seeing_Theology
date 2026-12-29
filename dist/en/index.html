@@ -171,6 +171,13 @@ html[lang=en] .prose{font:21px/1.68 var(--book)}
 </style><style>
 /* Only the home page uses this layout. */
 body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
+.drawing{position:relative;aspect-ratio:500/356;max-width:358px;margin-inline:4%;cursor:grab;touch-action:pan-y pinch-zoom;user-select:none}
+.drawing:active{cursor:grabbing}
+.drawing:disabled{cursor:default}
+.drawing>*{display:block;width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
+.drawing:disabled :is(canvas,svg),.drawing:enabled img{display:none}
+@media(max-width:920px){.drawing{max-width:305px;margin:0}}
+@media(max-width:735px){.drawing{max-width:210px}}
 .preface{padding:clamp(2.7rem,7vh,5.5rem) 0 clamp(3rem,9vh,7rem)}
 .preface figure{border-inline-start:2px solid var(--sea);padding-inline-start:1.5rem}
 .preface blockquote{color:var(--navy);font:500 clamp(1.5rem,2.2vw,2rem)/1.6 var(--book);text-wrap:balance}
@@ -181,6 +188,8 @@ html[lang=en] .preface blockquote{font-size:clamp(1.65rem,2.45vw,2.25rem);line-h
 .preface .prose p+p{margin-top:.65em}
 .folio{margin-top:auto}
 @media(max-width:565px){
+  html .brand-block .drawing{top:auto;flex:0 0 30%;max-width:154px}
+  .brand-block p{text-wrap:balance}
   .preface{padding:2.4rem 0 3.2rem}
   .preface figure{padding-inline-start:1rem}
   .preface blockquote{font-size:clamp(1.3rem,5.8vw,1.6rem)}
@@ -193,7 +202,221 @@ html[lang=en] .preface blockquote{font-size:clamp(1.65rem,2.45vw,2.25rem);line-h
 <a class="identity" href="/en/" data-st-route="/"><img src="/assets/mark.svg" width="36" height="34" alt="">Seeing Theology</a>
 <div class="main-nav"><nav class="menu" aria-label="主导航 / Main"><a href="/en/" data-st-route="/" aria-current="page"><span class="zh">首页</span><span class="en">Home</span></a><a href="/en/experiment/" data-st-route="/experiment/"><span class="zh">互动实验</span><span class="en">Experiment</span></a><a href="/en/lectures/" data-st-route="/lectures/"><span class="zh">系列讲座</span><span class="en">Lectures</span></a><a href="/en/notes/" data-st-route="/notes/"><span class="zh">读书笔记</span><span class="en">Reading notes</span></a><a href="/en/about/" data-st-route="/about/"><span class="zh">关于</span><span class="en">About</span></a></nav>
 <div class="st-lang" role="group" aria-label="语言 / Language"><a lang="zh-CN" hreflang="zh-CN" href="/" aria-label="中文">中文</a><i aria-hidden="true">/</i><a lang="en" hreflang="en" href="/en/" aria-label="English" aria-current="true">EN</a></div></div></div></header><main class="wrap"><header class="brand-block"><div><h1><span class="zh">看见神学</span><span class="en">Seeing Theology</span></h1><p><span class="zh">在科学与神学的交汇处思考</span><span class="en">Reflections at the Intersection of Science and Theology.</span></p></div>
-    <img class="drawing" src="/assets/intersection.svg?v=mobius" width="500" height="182" alt="A teal orbit encircles a gold cross. The continuous Möbius strip symbolizes the inseparability of science and theology."></header>
+    <button class="drawing" type="button" disabled title="Drag or use arrow keys to rotate. Click to pause or resume." aria-label="Pause automatic rotation of the Möbius strip" aria-describedby="drawing-desc">
+      <img loading="lazy" src="/assets/intersection.svg?v=strip" width="500" height="356" alt="A teal orbit encircles a gold cross. The continuous Möbius strip symbolizes the inseparability of science and theology.">
+      <canvas aria-hidden="true"></canvas>
+      <svg aria-hidden="true" viewBox="0 0 500 356" fill="none"><g transform="translate(250 169) scale(1.55)">
+  <g transform="rotate(-29)" stroke="#116875" stroke-width="1.9">
+    <ellipse class="orbit" rx="19.5" ry="7.6"/>
+    <circle cx="15.6" cy="-4.56" r="2.8" fill="#116875" stroke="white" stroke-width="1"/>
+  </g>
+  <path d="M0-16V17M-8.5-5.5H8.5" stroke="white" stroke-width="6.5"/>
+  <path class="cross" d="M0-16V17M-8.5-5.5H8.5" stroke="#bb711f" stroke-width="3.5"/>
+  <path class="orbit" transform="rotate(-29)" d="M19.5 0A19.5 7.6 0 0 1 -19.5 0" stroke="#116875" stroke-width="1.9"/>
+</g></svg>
+    </button>
+    <span id="drawing-desc" hidden>A teal orbit encircles a gold cross. The continuous Möbius strip symbolizes the inseparability of science and theology. Drag or use arrow keys to rotate. Click to pause or resume.</span></header>
+    <script>// Both the static illustration and the live canvas use this projection.
+(() => {
+  const {PI, sin, cos, abs} = Math
+  const initial = -0.98, elevation = 0.59
+  const halfWidth = 0.327, cells = 192, step = 4*PI/cells
+  const period = 40000
+  const width = 500, height = 356
+
+  // As u advances by 2π, the transverse coordinate changes sign. The
+  // pigment follows that identification too, including on the single edge.
+  function ink(u, t) {
+    const gold = 0.5 + 0.5 * Math.tanh(3.8 * (sin(u/2 + 1.37)*t - 0.45*sin(u - 0.83)))
+    const strength = 0.74 + 0.26*abs(t)
+    const channel = c => Math.round(255 + (c - 255)*strength)
+    return 'rgb(' + channel(4 + 193*gold) + ',' + channel(102 + 16*gold) + ',' + channel(114 - 95*gold) + ')'
+  }
+
+  // Cache the inks on the material, so the grid and colours turn with it.
+  const palette = new Map()
+  function project(yaw, tilt, n, paint) {
+    const up = sin(tilt), forward = cos(tilt)
+    const radius = 155 / (up + halfWidth)
+    function section(u) {
+      const angle = u + yaw
+      const x = cos(angle), y = sin(angle)
+      const radial = halfWidth*cos(u/2), vertical = halfWidth*sin(u/2)
+      const points = []
+      for (let j = -n; j <= n; j++) {
+        const r = 1 + radial*j/n, z = vertical*j/n
+        const depth = r*y*forward + z*up
+        const scale = radius / (1 - depth/10)
+        points.push([250 + scale*r*x, 169 + scale*(r*y*up - z*forward)])
+      }
+      return points
+    }
+
+    // In each half-plane, rays meet the strip in order of azimuth.
+    // Paint from back to front so the near fold hides the far threads.
+    const back = -PI/2 - yaw
+    for (const side of [1, -1]) {
+      let u = back, a = section(u)
+      const front = back + side*PI
+      for (let i = Math.floor(side*back/step) + 1; ; i++) {
+        const next = side*Math.min(i*step, side*front)
+        const mid = section((u + next)/2), b = section(next)
+        // Opposite offsets join after one revolution and repeat after two.
+        const cell = ((side > 0 ? i-1 : -i) % cells + cells) % cells
+        const key = n*cells + cell
+        if (!palette.has(key)) {
+          palette.set(key, a.map((_, j) => ink((cell + 0.5)*step, j/n - 1)))
+        }
+        paint(a, mid, b, palette.get(key), i % 2 === 0 && i*step <= side*front)
+        if (next === front) break
+        u = next
+        a = b
+      }
+    }
+  }
+
+  if (typeof document === 'undefined') {
+    // Supply the same starting view to figure.py without a browser.
+    const patches = []
+    project(initial, elevation, 8, (...patch) => patches.push(patch))
+    console.log(JSON.stringify(patches))
+    return
+  }
+
+  const button = document.querySelector('.drawing')
+  const canvas = button.querySelector('canvas')
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return
+
+  let yaw = initial, tilt = elevation
+  function draw() {
+    const size = button.clientWidth
+    const n = size < 150 ? 3 : size < 255 ? 5 : 8
+    ctx.clearRect(0, 0, width, height)
+    ctx.lineJoin = ctx.lineCap = 'round'
+    project(yaw, tilt, n, (a, mid, b, colors, grid) => {
+      ctx.beginPath()
+      ctx.moveTo(...a[0])
+      ctx.lineTo(...mid[0])
+      ctx.lineTo(...b[0])
+      ctx.lineTo(...b[2*n])
+      ctx.lineTo(...mid[2*n])
+      ctx.lineTo(...a[2*n])
+      ctx.fillStyle = '#fff'
+      ctx.fill()
+      if (grid && n === 8) {
+        ctx.beginPath()
+        ctx.moveTo(...b[0])
+        ctx.lineTo(...b[2*n])
+        ctx.lineWidth = 0.75
+        ctx.strokeStyle = '#bbc9c3'
+        ctx.stroke()
+      }
+      for (let j = 0; j <= 2*n; j++) {
+        ctx.beginPath()
+        ctx.moveTo(...a[j])
+        ctx.lineTo(...mid[j])
+        ctx.lineTo(...b[j])
+        ctx.strokeStyle = colors[j]
+        ctx.lineWidth = (j === 0 || j === 2*n ? 2.5 : 1.5)*8/n
+        ctx.stroke()
+      }
+    })
+  }
+
+  function resize() {
+    // Supersample the fine engraved lines even on a low-density display.
+    const scale = Math.min(3, Math.max(1, button.clientWidth*Math.max(2, devicePixelRatio)/width))
+    canvas.width = Math.round(width*scale)
+    canvas.height = Math.round(height*scale)
+    ctx.scale(canvas.width/width, canvas.height/height)
+    draw()
+  }
+
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  let paused = reduced.matches, hovering = false, visible = false
+  let drag = null, moved = false, timer = 0, last = 0
+  function tick(now) {
+    if (!last) last = now
+    if (now - last >= 1000/30 - 1) {
+      yaw += (now - last)*2*PI/period
+      last = now
+      draw()
+    }
+    timer = requestAnimationFrame(tick)
+  }
+  function sync() {
+    cancelAnimationFrame(timer)
+    last = 0
+    button.setAttribute('aria-pressed', String(paused))
+    if (!paused && !hovering && !drag && visible && !document.hidden) {
+      timer = requestAnimationFrame(tick)
+    }
+  }
+  function turn(dx, dy) {
+    yaw += dx
+    tilt = Math.max(0.56, Math.min(1.35, tilt + dy))
+    draw()
+  }
+
+  button.addEventListener('pointerenter', e => {
+    hovering = e.pointerType === 'mouse'
+    sync()
+  })
+  button.addEventListener('pointerleave', () => {
+    hovering = false
+    sync()
+  })
+  button.addEventListener('pointerdown', e => {
+    if (!e.isPrimary || e.button !== 0) return
+    button.setPointerCapture(e.pointerId)
+    drag = e
+    moved = false
+    sync()
+  })
+  button.addEventListener('pointermove', e => {
+    if (e.pointerId !== drag?.pointerId) return
+    const dx = e.clientX - drag.clientX, dy = e.clientY - drag.clientY
+    if (!moved && Math.hypot(dx, dy) < 3) return
+    moved = true
+    drag = e
+    turn(dx*2*PI/button.clientWidth, dy*1.5/button.clientHeight)
+  })
+  button.addEventListener('lostpointercapture', e => {
+    if (e.pointerId !== drag?.pointerId) return
+    drag = null
+    sync()
+  })
+  button.addEventListener('click', e => {
+    if (moved && e.detail) return
+    paused = !paused
+    sync()
+  })
+  const keys = {
+    ArrowLeft: [-PI/12, 0], ArrowRight: [PI/12, 0],
+    ArrowDown: [0, 0.1], ArrowUp: [0, -0.1]
+  }
+  button.addEventListener('keydown', e => {
+    if (keys[e.key]) {
+      e.preventDefault()
+      turn(...keys[e.key])
+    }
+  })
+  reduced.addEventListener('change', () => {
+    paused = reduced.matches
+    sync()
+  })
+  document.addEventListener('visibilitychange', sync)
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting
+    sync()
+  }).observe(button)
+  new ResizeObserver(resize).observe(button)
+  resize()
+  button.disabled = false
+  sync()
+})()
+</script>
     <div class="preface">
       <figure>
         <blockquote><p>He is the image of the invisible God, the firstborn of all creation.</p></blockquote>

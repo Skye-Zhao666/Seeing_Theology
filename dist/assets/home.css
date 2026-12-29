@@ -1,5 +1,12 @@
 /* Only the home page uses this layout. */
 body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
+.drawing{position:relative;aspect-ratio:500/356;max-width:358px;margin-inline:4%;cursor:grab;touch-action:pan-y pinch-zoom;user-select:none}
+.drawing:active{cursor:grabbing}
+.drawing:disabled{cursor:default}
+.drawing>*{display:block;width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
+.drawing:disabled :is(canvas,svg),.drawing:enabled img{display:none}
+@media(max-width:920px){.drawing{max-width:305px;margin:0}}
+@media(max-width:735px){.drawing{max-width:210px}}
 .preface{padding:clamp(2.7rem,7vh,5.5rem) 0 clamp(3rem,9vh,7rem)}
 .preface figure{border-inline-start:2px solid var(--sea);padding-inline-start:1.5rem}
 .preface blockquote{color:var(--navy);font:500 clamp(1.5rem,2.2vw,2rem)/1.6 var(--book);text-wrap:balance}
@@ -10,6 +17,8 @@ html[lang=en] .preface blockquote{font-size:clamp(1.65rem,2.45vw,2.25rem);line-h
 .preface .prose p+p{margin-top:.65em}
 .folio{margin-top:auto}
 @media(max-width:565px){
+  html .brand-block .drawing{top:auto;flex:0 0 30%;max-width:154px}
+  .brand-block p{text-wrap:balance}
   .preface{padding:2.4rem 0 3.2rem}
   .preface figure{padding-inline-start:1rem}
   .preface blockquote{font-size:clamp(1.3rem,5.8vw,1.6rem)}
