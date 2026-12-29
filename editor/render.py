@@ -50,10 +50,10 @@ def intro():
     return f'''<header class="brand-block"><div><h1>{zh_en('看见神学','Seeing Theology')}</h1><p>{zh_en(*SLOGAN)}</p></div>
     <img class="drawing" src="/assets/intersection.svg?v=mobius" width="500" height="182" alt="{DRAWING_ALT[en]}"></header>'''
 def home():
-    verse=text('耶稣说：“我就是道路、真理、生命。”','Jesus said, “I am the way, the truth, and the life.”')
-    reference=text('——《约翰福音》14:6','— John 14:6')
-    scholarship=text('做学术，是为了敬畏神、敬拜神、荣耀神。','I pursue scholarship to revere, worship, and glorify God.')
-    website=text('至于做这个网站，纯粹是因为觉得好玩。','As for this website, I built it just for fun.')
+    verse=text('爱子是那不能看见之神的像，是首生的，在一切被造的以先。','He is the image of the invisible God, the firstborn of all creation.')
+    reference=text('——歌罗西书 1:15（和合本）','— Colossians 1:15')
+    theology=text('神学寻求认识上帝。','Theology seeks to know God.')
+    christ=text('耶稣基督将祂显明。','Jesus Christ makes Him known.')
     return f'''{intro()}
     <div class="preface">
       <figure>
@@ -61,8 +61,8 @@ def home():
         <figcaption>{reference}</figcaption>
       </figure>
       <div class="prose">
-        <p>{scholarship}</p>
-        <p>{website}</p>
+        <p>{theology}</p>
+        <p>{christ}</p>
       </div>
     </div>'''
 def card(row,expanded=False):
