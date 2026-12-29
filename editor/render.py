@@ -50,7 +50,7 @@ def footer():
 def intro():
     hint=text('拖动或按方向键旋转，点击暂停或继续','Drag or use arrow keys to rotate. Click to pause or resume.')
     label=text('暂停莫比乌斯带自动旋转','Pause automatic rotation of the Möbius strip')
-    return f'''<header class="brand-block"><div><h1>{zh_en('看见神学','Seeing Theology')}</h1><p>{zh_en(*SLOGAN)}</p></div>
+    return f'''<header class="brand-block"><div><h1>{zh_en('看见那看不见的','Seeing the Unseen')}</h1><p>{zh_en(*SLOGAN)}</p></div>
     <button class="drawing" type="button" disabled title="{hint}" aria-label="{label}" aria-describedby="drawing-desc">
       <img loading="lazy" src="/assets/intersection.svg?v=strip" width="500" height="356" alt="{DRAWING_ALT[en]}">
       <canvas aria-hidden="true"></canvas>
