@@ -18,6 +18,7 @@ html[lang=en] .preface blockquote{font-size:clamp(1.65rem,2.45vw,2.25rem);line-h
 .folio{margin-top:auto}
 @media(max-width:565px){
   html .brand-block .drawing{top:auto;flex:0 0 30%;max-width:154px}
+  html[lang=zh-CN] .brand-block h1{font-size:clamp(26px,8vw,34px)}
   .brand-block p{text-wrap:balance}
   .preface{padding:2.4rem 0 3.2rem}
   .preface figure{padding-inline-start:1rem}
