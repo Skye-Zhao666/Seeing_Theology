@@ -81,3 +81,29 @@ jobs:
           fi
           commit=$(git commit-tree "$tree" "${parent[@]}" -m "Publish website from $GITHUB_SHA")
           git push origin "$commit:refs/heads/posit-site"
+
+  verify:
+    name: Check the live Posit site
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions: {}
+    steps:
+      - name: Wait for Posit to serve this commit
+        env:
+          SITE: https://01a2c05c-dd72-a98d-8d4c-f93f287aa88c.share.connect.posit.cloud
+        run: |
+          for attempt in {1..50}; do
+            version=$(curl -fsSL --max-time 10 "$SITE/version.txt?commit=$GITHUB_SHA&attempt=$attempt" || true)
+            if [[ "$version" == "$GITHUB_SHA" ]]; then
+              curl -fsSL --retry 2 --max-time 20 "$SITE/" -o zh.html
+              curl -fsSL --retry 2 --max-time 20 "$SITE/en/" -o en.html
+              grep -q 'lang="zh' zh.html
+              grep -q 'lang="en' en.html
+              echo "Verified $SITE/ at $GITHUB_SHA"
+              exit 0
+            fi
+            sleep 6
+          done
+          echo "::error::Posit has not served this commit yet. Check the publish logs in Connect Cloud."
+          exit 1
