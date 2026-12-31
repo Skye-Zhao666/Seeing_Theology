@@ -14,10 +14,16 @@ DRAWING_ALT=['青绿轨道环绕金色十字，莫比乌斯环象征科学与神
              'A teal orbit encircles a gold cross. The continuous Möbius strip symbolizes the inseparability of science and theology.']
 # Each title can specify natural line breaks between phrases.
 NOTES={
-    '/notes/effective-altruism/':(
-        ('有效利他主义是','本世纪最重大的思想'),
-        ('Effective altruism is this century’s biggest idea',),
-    ),
+    '/notes/effective-altruism/':{
+        'title':(
+            ('有效利他主义是','本世纪最重大的思想'),
+            ('Effective altruism is this century’s biggest idea',),
+        ),
+        'body':(
+            '<p><strong><a href="https://www.effectivealtruism.org/">有效利他主义</a>既是一种哲学理念，也是一场社会运动。它鼓励人们把同情与关怀、证据与理性结合起来，寻找帮助他人最有效的方式。</strong></p>',
+            '<p><strong><a href="https://www.effectivealtruism.org/">Effective altruism</a> is a philosophy and movement that encourages people to combine compassion and care with evidence and reason to find the most effective ways to help others</strong></p>',
+        ),
+    },
 }
 LECTURES=json.loads((HERE/'lectures.json').read_text(encoding='utf8'))
 CURRENT=next(row for row in LECTURES if row['route']=='/methodology/')
@@ -111,12 +117,14 @@ def note_title(parts):
 def reading():
     title=navlinks['/notes/'][en]
     entries=''.join(
-        f'<li><a class="note-link" {link(route)}><h2>{note_title(names[en])}</h2>{arrow}</a></li>'
-        for route,names in NOTES.items())
+        f'<li><a class="note-link" {link(route)}><h2>{note_title(entry["title"][en])}</h2>{arrow}</a></li>'
+        for route,entry in NOTES.items())
     return f'''<header class="hero-title"><h1>{title}</h1></header>
     <ul class="catalog" aria-label="{title}">{entries}</ul>'''
-def note(route,parts):
-    content=f'<article class="reading"><header class="hero-title"><h1>{note_title(parts)}</h1></header></article>'
+def note(route,entry):
+    parts=entry['title'][en]
+    content=f'''<article class="reading"><header class="hero-title"><h1>{note_title(parts)}</h1></header>
+    <div class="prose">{entry['body'][en]}</div></article>'''
     return page(route,content,''.join(parts))
 def about():
     content=text('''<p>看见神学是一份公开的中英双语笔记，记录阅读神学著作时遇到的问题，以及科学思维能为这些问题带来的启发。</p>
@@ -157,8 +165,8 @@ def write(route,s):
 for en in [0,1]:
     for route,fn in [('/',home),('/lectures/',collection),('/notes/',reading),('/about/',about)]:
         write(route,page(route,fn()))
-    for route,names in NOTES.items():
-        write(route,note(route,names[en]))
+    for route,entry in NOTES.items():
+        write(route,note(route,entry))
     for name,route in [('experiment','/experiment/'),('lecture',CURRENT['route'])]:
         original=(HERE/f'{name}.{EDITION[en]}.html').read_text(encoding='utf8')
         content=original.replace('@@NAV@@',header(route)).replace('@@FOOT@@',footer())
