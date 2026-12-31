@@ -12,6 +12,13 @@ EDITION=['zh','en']
 SLOGAN=['在科学与神学的交汇处思考','Reflections at the Intersection of Science and Theology.']
 DRAWING_ALT=['青绿轨道环绕金色十字，莫比乌斯环象征科学与神学密不可分。',
              'A teal orbit encircles a gold cross. The continuous Möbius strip symbolizes the inseparability of science and theology.']
+# Each title can specify natural line breaks between phrases.
+NOTES={
+    '/notes/effective-altruism/':(
+        ('有效利他主义是','本世纪最重大的思想'),
+        ('Effective altruism is this century’s biggest idea',),
+    ),
+}
 LECTURES=json.loads((HERE/'lectures.json').read_text(encoding='utf8'))
 CURRENT=next(row for row in LECTURES if row['route']=='/methodology/')
 assert len({s['route'] for s in LECTURES})==len(LECTURES)
@@ -29,6 +36,7 @@ def inline(route,label):
     return f'<a class="extra-link" {link(route)}>{zh_en(*label)}{arrow}</a>'
 def header(route):
     active='/lectures/' if route==CURRENT['route'] else route
+    if route in NOTES: active='/notes/'
     nav=''
     for address,names in navlinks.items():
         cur=' aria-current="page"' if address==active else ''
@@ -98,10 +106,18 @@ def collection():
         entries=''.join('<li>'+card(r,True)+'</li>' for r in sorted(rows,key=lambda r:r['number']))
         sections+=f'<section class="shelf"><h2>{escape(group[en])}</h2><ol class="catalog" aria-label="{escape(group[en])}">{entries}</ol></section>'
     return f'''<header class="hero-title"><h1>{text("系列讲座","Lectures")}</h1><p style="font-size:0.9375rem;color:#6b7075">{text("讲座采用英语，主要是因为 Codex 说中文时口音太重。","Lectures are in English primarily because Codex speaks Chinese with a rather strong accent.")}</p></header>{sections}'''
+def note_title(parts):
+    return '<wbr>'.join(escape(part) for part in parts)
 def reading():
     title=navlinks['/notes/'][en]
-    empty=text('暂无读书笔记。','No reading notes yet.')
-    return f'<header class="hero-title"><h1>{title}</h1><p style="font:400 0.9375rem/1.6 var(--ui);color:#6b7075">{empty}</p></header>'
+    entries=''.join(
+        f'<li><a class="note-link" {link(route)}><h2>{note_title(names[en])}</h2>{arrow}</a></li>'
+        for route,names in NOTES.items())
+    return f'''<header class="hero-title"><h1>{title}</h1></header>
+    <ul class="catalog" aria-label="{title}">{entries}</ul>'''
+def note(route,parts):
+    content=f'<article class="reading"><header class="hero-title"><h1>{note_title(parts)}</h1></header></article>'
+    return page(route,content,''.join(parts))
 def about():
     content=text('''<p>看见神学是一份公开的中英双语笔记，记录阅读神学著作时遇到的问题，以及科学思维能为这些问题带来的启发。</p>
     <h2>从一个可以尝试的问题开始</h2>
@@ -110,23 +126,25 @@ def about():
     '''<p>Seeing Theology is a public notebook in Chinese and English. It explores questions that arise when reading theology and considers how scientific thinking can illuminate them.</p><h2>Start with a question you can test</h2><p>If God knew yesterday what you would choose, could you choose otherwise today? In the interactive experiment, guide a traveler to the summit or the shore. Then change one condition and see which conclusions still follow.</p><p>The lectures and reading notes bring a similar approach to a text. Identify the author’s question, examine the premises, and ask which conclusions the evidence supports.</p>''')
     return f'''<article class="reading"><header class="hero-title"><h1>{text('关于看见神学','About Seeing Theology')}</h1><p>{SLOGAN[en]}</p></header><div class="reading-body"><div class="prose">{content}</div>
     <aside class="margin"><b>{text('从这里开始','Start here')}</b>{inline('/experiment/',('预知与自由意志','Foreknowledge and Free Will'))}{inline('/lectures/',navlinks['/lectures/'])}{inline('/notes/',navlinks['/notes/'])}</aside></div></article>'''
-def page(route,fn):
-    title=navlinks[route][en]
+def page(route,content,title=None):
+    if title is None: title=navlinks[route][en]
     extra_head=''
     if route=='/':
         # Keep bookmarks that pointed into the experiment before it had its own URL.
         extra_head=f'''<link rel="stylesheet" href="/assets/home.css">
 <script>if (['#experiment','#viae','#readout'].includes(location.hash)) location.replace('{local("/experiment/")}' + location.search + location.hash)</script>'''
+    elif route=='/notes/' or route in NOTES:
+        extra_head='<link rel="stylesheet" href="/assets/notes.css">'
     return f'''<!doctype html>
 <html lang="{text('zh-CN','en')}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>{title} · Seeing Theology</title>
+<title>{escape(title)} · Seeing Theology</title>
 <meta name="description" content="{SLOGAN[en]}">
 <meta name="theme-color" content="#102f3c">
 <link rel="canonical" href="{HOST}{local(route)}">
 <link rel="alternate" hreflang="zh-CN" href="{HOST}{route}"><link rel="alternate" hreflang="en" href="{HOST}/en{route}">
 <link rel="alternate" hreflang="x-default" href="{HOST}{route}">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64"><link rel="icon" type="image/svg+xml" href="/assets/tablet.svg" sizes="any"><link rel="stylesheet" href="/assets/site.css">{extra_head}</head>
-<body>{header(route)}<main class="wrap">{fn()}</main>{footer()}</body></html>'''
+<body>{header(route)}<main class="wrap">{content}</main>{footer()}</body></html>'''
 def write(route,s):
     dest=DIST/local(route).strip('/')
     dest.mkdir(exist_ok=True,parents=True)
@@ -138,7 +156,9 @@ def write(route,s):
     (dest/'index.html').write_text(s,encoding='utf-8',newline='\r\n')
 for en in [0,1]:
     for route,fn in [('/',home),('/lectures/',collection),('/notes/',reading),('/about/',about)]:
-        write(route,page(route,fn))
+        write(route,page(route,fn()))
+    for route,names in NOTES.items():
+        write(route,note(route,names[en]))
     for name,route in [('experiment','/experiment/'),('lecture',CURRENT['route'])]:
         original=(HERE/f'{name}.{EDITION[en]}.html').read_text(encoding='utf8')
         content=original.replace('@@NAV@@',header(route)).replace('@@FOOT@@',footer())

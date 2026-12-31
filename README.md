@@ -34,7 +34,8 @@
 
 | 要修改的内容 | 源文件 |
 | --- | --- |
-| 首页、导航、读书笔记、关于页 | [editor/render.py](editor/render.py) 中的 `home()`、`header()`、`reading()` 和 `about()` |
+| 首页、导航、关于页 | [editor/render.py](editor/render.py) 中的 `home()`、`header()` 和 `about()` |
+| 读书笔记 | [editor/render.py](editor/render.py) 中的 `NOTES` 保存路径和中英文标题，`reading()` 生成目录，`note()` 生成内页 |
 | 预知与自由意志实验、交互脚本 | [中文模板](editor/experiment.zh.html) 和 [英文模板](editor/experiment.en.html) |
 | 讲座目录、标题、简介 | [editor/lectures.json](editor/lectures.json) |
 | 第一讲播放器、章节和讲稿 | [中文模板](editor/lecture.zh.html) 和 [英文模板](editor/lecture.en.html) |
@@ -42,7 +43,7 @@
 | 首页莫比乌斯环 | [editor/mobius.js](editor/mobius.js) 控制曲面和交互，[editor/figure.py](editor/figure.py) 生成静态图 `dist/assets/intersection.svg` |
 | 讲座视频、分段、播放列表和封面 | [dist/methodology](dist/methodology/) 下的媒体文件 |
 
-生成脚本会覆盖现有的 12 个 HTML 页面。请把页面改动保存在上表对应的源文件中。**请保留 `dist` 目录**，它还存放样式、插图、图标和视频。新增讲座的步骤见 [讲座维护说明](editor/README.md)。
+生成脚本会覆盖已有的 HTML 页面。请把页面改动保存在上表对应的源文件中。**请保留 `dist` 目录**，它还存放样式、插图、图标和视频。新增讲座的步骤见 [讲座维护说明](editor/README.md)。
 
 ## 从终端运行
 
